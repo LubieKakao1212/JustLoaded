@@ -50,7 +50,7 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
             return false;
         }
 
-        if (!base.TryAddContent(key, type, value))
+        if (!base.TryAddContent(key, value))
         {
             return false;
         }
@@ -68,7 +68,6 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
     public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull 
     {
         var db = new ContentDatabase<TContent>();
-        RegisterDatabase(key, typeof(TContent), db, registrationType);
         RegisterDatabase(key, typeof(TContent), db, registrationType);
         return db;
     }

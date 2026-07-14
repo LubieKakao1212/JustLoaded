@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\JustLoaded.Content\JustLoaded.Content.csproj" />
+      <ProjectReference Include="..\JustLoaded.Core\JustLoaded.Core.csproj" />
+      <ProjectReference Include="..\JustLoaded.Filesystem\JustLoaded.Filesystem.csproj" />
+      <ProjectReference Include="..\JustLoaded.Loading\JustLoaded.Loading.csproj" />
+      <ProjectReference Include="..\JustLoaded.Logger\JustLoaded.Logger.csproj" />
+      <ProjectReference Include="..\JustLoaded.Serialization\JustLoaded.Serialization.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -43,6 +43,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Serialization", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Serialization.Tests", "Tests\JustLoaded.Serialization.Tests\JustLoaded.Serialization.Tests.csproj", "{963E9ACC-86B2-4C57-91FD-647109DA79E7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Ex", "JustLoaded.Ex\JustLoaded.Ex.csproj", "{31D1AFC3-3706-4304-A1AF-DF7F173B1838}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -113,6 +115,10 @@ Global
 		{963E9ACC-86B2-4C57-91FD-647109DA79E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{963E9ACC-86B2-4C57-91FD-647109DA79E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{963E9ACC-86B2-4C57-91FD-647109DA79E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{31D1AFC3-3706-4304-A1AF-DF7F173B1838}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31D1AFC3-3706-4304-A1AF-DF7F173B1838}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31D1AFC3-3706-4304-A1AF-DF7F173B1838}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31D1AFC3-3706-4304-A1AF-DF7F173B1838}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

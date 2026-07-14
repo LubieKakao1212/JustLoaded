@@ -119,6 +119,7 @@ namespace JustLoaded.Content.Database
             if (value is TContent valueT)
             {
                 AddContent(key, valueT);
+                return;
             }
             throw new UnsupportedContentTypeException(typeof(TContent1), new[] { typeof(TContent) });
         }
