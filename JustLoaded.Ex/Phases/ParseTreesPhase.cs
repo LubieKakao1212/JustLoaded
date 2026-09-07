@@ -38,8 +38,11 @@ public class ParseTreesPhase(ITreeParser parser, string fileExtension) : ILoadin
                 foreach (var filePath in mfs.Filesystem.ListFiles(fullPath, $"*.{fileExtension}", true)) {
                     using var file = mfs.Filesystem.OpenFile(filePath) ?? throw new NullReferenceException(); // TODO make less angry
                     var tree = parser.ParseTree(file);
+
+                    var subPath = filePath.RelativeTo(fullPath).ToString();
+                    subPath = subPath.Substring(0, subPath.Length - (1 + fileExtension.Length));
                     
-                    treeDb.AddContent(new ContentKey(domain, $"{entry.Key.path}/"), tree);
+                    treeDb.AddContent(new ContentKey(domain, subPath), tree);
                 }
             }
         }

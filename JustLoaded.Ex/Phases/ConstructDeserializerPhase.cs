@@ -10,7 +10,7 @@ using YamlDotNet.Serialization.NamingConventions;
 
 namespace JustLoaded.Ex.Phases;
 
-public class ConstructDeserializerPhase : EntrypointLoadingPhase<IDeserializerSetupCallback> {
+public class ConstructDeserializerPhase(string? defaultModId = null) : EntrypointLoadingPhase<IDeserializerSetupCallback> {
 
     private readonly DeserializerBuilder _builder = new();
 
@@ -28,6 +28,9 @@ public class ConstructDeserializerPhase : EntrypointLoadingPhase<IDeserializerSe
 
             var mapping = mappings.GetOrSetToDefaultLazy(attrib.BaseType, t => new Dictionary<string, Type>());
             mapping.Add($"{modId}:{attrib.Key}", type);
+            if (modId == defaultModId) {
+                mapping.Add($"{attrib.Key}", type);
+            }
         }
         
         foreach (var mapping in mappings) {

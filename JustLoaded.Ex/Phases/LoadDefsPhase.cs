@@ -13,7 +13,7 @@ namespace JustLoaded.Ex.Phases;
 /// <summary>
 /// # After: ParseTrees -> RegisterDefs, RegisterDb
 /// </summary>
-public class LoadDefsPhase(IDeserializer? deserializer) : ILoadingPhase {
+public class LoadDefsPhase(IDeserializer? deserializer, bool verbose) : ILoadingPhase {
 
     public void Load(ModLoaderSystem modLoader) {
         var mdb = modLoader.GetRequiredAttachment<IMasterDatabase>();
@@ -35,14 +35,17 @@ public class LoadDefsPhase(IDeserializer? deserializer) : ILoadingPhase {
                 try { //Potworked
                     var content = deser.Deserialize(parser, defType);
                     if (content == null) {
-                        logger?.Info($"{treeEntry.Key} -> Failed");
+                        // logger?.Info($"{treeEntry.Key} -> Failed");
                         logger?.Warning($"{treeEntry.Key} -> null");
                         continue;
                     }
                     cdb.AddContent(treeEntry.Key, defType, content);
+                    if (verbose) {
+                        logger?.Info($"{treeEntry.Key} -> Loaded");
+                    }
                 }
-                catch (YamlException exception) {
-                    logger?.Info($"{treeEntry.Key} -> Failed");
+                catch (Exception exception) { //TODO better error handling
+                    logger?.Info($"{treeEntry.Key} -> Errored");
                     logger?.Error(exception.ToString());
                 }
             }
