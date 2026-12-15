@@ -39,6 +39,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Logger.Tests", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Util.Tests", "Tests\JustLoaded.Util.Tests\JustLoaded.Util.Tests.csproj", "{2076F1F2-DCE3-4302-8076-536CDDE3D70C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "JustLoaded.Content.Tests", "Tests\JustLoaded.Content.Tests\JustLoaded.Content.Tests.csproj", "{1CAD5161-2D00-45F4-850E-0C9A8FD4A9B4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -101,6 +103,10 @@ Global
 		{2076F1F2-DCE3-4302-8076-536CDDE3D70C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2076F1F2-DCE3-4302-8076-536CDDE3D70C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2076F1F2-DCE3-4302-8076-536CDDE3D70C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1CAD5161-2D00-45F4-850E-0C9A8FD4A9B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1CAD5161-2D00-45F4-850E-0C9A8FD4A9B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1CAD5161-2D00-45F4-850E-0C9A8FD4A9B4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1CAD5161-2D00-45F4-850E-0C9A8FD4A9B4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
