@@ -17,7 +17,7 @@ public interface IDatabaseRegistrationContext {
         DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class;
 
     public void RegisterDatabase<TContent>(ContentKey key, IContentDatabase database,
-        DBRegistrationType registrationType = DBRegistrationType.Any);
+        DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class;
 
     public void RegisterDatabase(ContentKey key, Type? type, IContentDatabase database,
         DBRegistrationType registrationType = DBRegistrationType.Any);
