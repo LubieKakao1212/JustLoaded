@@ -11,10 +11,10 @@ public interface IDatabaseRegistrationContext {
     /// <param name="registrationType"></param>
     /// <returns>The created <see cref="IContentDatabase{TContent}"/></returns>
     public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key,
-        DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull;
+        DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class;
 
     public void RegisterDatabase<TContent>(ContentKey key, ContentDatabase<TContent> database,
-        DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull;
+        DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class;
 
     public void RegisterDatabase<TContent>(ContentKey key, IContentDatabase database,
         DBRegistrationType registrationType = DBRegistrationType.Any);

@@ -46,7 +46,7 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
     /// <param name="key">The <see cref="ContentKey"/> associated with the created database</param>
     /// <param name="registrationType"></param>
     /// <returns></returns>
-    public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull 
+    public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class 
     {
         var db = new ContentDatabase<TContent>();
         RegisterDatabase(key, typeof(TContent), db, registrationType);
@@ -54,7 +54,7 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
         return db;
     }
 
-    public void RegisterDatabase<TContent>(ContentKey key, ContentDatabase<TContent> database, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull {
+    public void RegisterDatabase<TContent>(ContentKey key, ContentDatabase<TContent> database, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class {
         RegisterDatabase(key, typeof(TContent), database, registrationType);
     }
     
