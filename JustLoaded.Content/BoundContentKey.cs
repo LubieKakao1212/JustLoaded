@@ -1,9 +1,9 @@
 using JustLoaded.Content.Database;
-using JustLoaded.Content.Database.Extensions;
 using JustLoaded.Util;
 
 namespace JustLoaded.Content;
 
+[Obsolete]
 public struct BoundContentKey<TContent> : IEquatable<BoundContentKey<TContent>> where TContent : notnull {
 
     private readonly ContentKey _contentKey;
@@ -32,15 +32,17 @@ public struct BoundContentKey<TContent> : IEquatable<BoundContentKey<TContent>> 
             }
             return cachedDb.GetContent<TContent>(_contentKey);
         }
-        var master = masterDb ?? GlobalDatabases.Master;
         
-        if (_databaseKey != null) {
-            cachedDb = master.GetDatabase<TContent>(_databaseKey.Value);
-        }
-        else {
-            cachedDb = master.GetByContentType<TContent>();
-            cachedDb = cachedDb ?? throw new ApplicationException("No valid databes found");
-        }
+        //Commented out to supress compilation errors
+        // var master = masterDb ?? GlobalDatabases.Master;
+        
+        // if (_databaseKey != null) {
+        //     cachedDb = master.GetDatabase<TContent>(_databaseKey.Value);
+        // }
+        // else {
+        //     cachedDb = master.GetByContentType<TContent>();
+        //     cachedDb = cachedDb ?? throw new ApplicationException("No valid databes found");
+        // }
 
         return cachedDb.GetContent<TContent>(_contentKey);
     }

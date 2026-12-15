@@ -34,7 +34,7 @@ namespace JustLoaded.Content.Database
             }
 
             if (value is not TContent value1) {
-                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });;
+                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
             }
 
             if (!content.TryAdd(key, value1)) {
