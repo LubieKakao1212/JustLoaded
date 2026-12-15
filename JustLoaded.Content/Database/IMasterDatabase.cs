@@ -7,15 +7,8 @@ public interface IMasterDatabase : IContentDatabase<IContentDatabase>, IDatabase
     {
         return KeyByContentType(typeof(TContent));
     }
-
-    public IContentDatabase? GetByContentType<TContent>()
-    {
-        return GetByContentType(typeof(TContent));
-    }
-
+    
     public ContentKey? KeyByContentType(Type type);
-
-    public IContentDatabase? GetByContentType(Type type);
     
     public IContentDatabase GetDatabase<TContent>() where TContent : notnull
     {

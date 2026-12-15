@@ -24,25 +24,6 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
         return null;
     }
 
-    public IContentDatabase? GetByContentType(Type type)
-    {
-        if (!_keysByType.TryGetValue(type, out var key))
-        {
-            return null;
-        }
-        return GetContent(key);
-    }
-    
-    public override void AddContent(ContentKey key, IContentDatabase value)
-    {
-        AddContent(key, value.GetType(), value);
-    }
-
-    public override void AddContent(ContentKey key, Type type, object value)
-    {
-        base.AddContent(key, type, value);
-    }
-
     public override bool TryAddContent(ContentKey key, Type type, object value)
     {
         if (_keysByType.ContainsKey(type))
@@ -117,7 +98,7 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
         }
     }
     
-    /*//TODO exception type
+    /*
     /// <exception cref="ApplicationException">when no database is found</exception>
     /// <exception cref="UnsupportedContentTypeException">when database under <paramref name="key"/> does not support <typeparamref name="TContent"/></exception>
     public IContentDatabase GetDatabase<TContent>(ContentKey? key)
