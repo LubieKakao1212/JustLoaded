@@ -1,7 +1,6 @@
 namespace JustLoaded.Util;
 
-public enum FromTo
-{ 
+public enum FromTo {
     From = 0,
     To = 1
 }

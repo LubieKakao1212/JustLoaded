@@ -10,7 +10,7 @@ public static class Validate {
         }
         return value;
     }
-    
+
     public static T IsNotNull<T>(this T? value, Func<Exception>? lazyException = null) {
         if (value == null) {
             Fail(lazyException);
@@ -18,7 +18,7 @@ public static class Validate {
 
         return value;
     }
-    
+
     public static void IsEqualTo<T>(this T? thisValue, T? predictedValue, Func<Exception>? lazyException = null) {
         if (thisValue == null) {
             if (predictedValue != null) {
@@ -29,7 +29,7 @@ public static class Validate {
 
         thisValue.Equals(predictedValue).IsTrue(lazyException);
     }
-    
+
     public static void IsTrue([DoesNotReturnIf(false)] this bool value, Func<Exception>? lazyException = null) {
         if (!value) {
             Fail(lazyException);
@@ -40,5 +40,5 @@ public static class Validate {
     public static void Fail(Func<Exception>? lazyException = null) {
         throw lazyException?.Invoke() ?? new ValidationException("Validation Failed");
     }
-    
+
 }

@@ -4,13 +4,11 @@ using PathLib;
 
 namespace JustLoaded.FileSystem.Tests.Relative;
 
-public abstract class RelativeFilesystemTester<TSource> : FilesystemTester<RelativeFilesystem, TSource> where TSource : IRelativeFilesystemTestSource, new()
-{
+public abstract class RelativeFilesystemTester<TSource> : FilesystemTester<RelativeFilesystem, TSource> where TSource : IRelativeFilesystemTestSource, new() {
     protected static IEnumerable SourceSingleFileRelative => new TSource().SourceSingleFileRelative;
 
     [TestCaseSource(nameof(SourceSingleFileRelative))]
-    public void GetSingleFileRelative(IPurePath file, IPurePath query)
-    {
+    public void GetSingleFileRelative(IPurePath file, IPurePath query) {
         const string fileContent = "A cool file content";
         MakeFile(file, fileContent);
 
@@ -21,26 +19,22 @@ public abstract class RelativeFilesystemTester<TSource> : FilesystemTester<Relat
         Assert.That(text.ReadLine(), Is.EqualTo(fileContent));
     }
 
-    public override void GetSingleFile(IPurePath fileName)
-    {
+    public override void GetSingleFile(IPurePath fileName) {
         Assert.Pass("Not applicable");
     }
 
-    public override void AddGetMultiple(IEnumerable<IPurePath> fileNames)
-    {
+    public override void AddGetMultiple(IEnumerable<IPurePath> fileNames) {
         Assert.Pass("Not applicable");
     }
 }
 
-public interface IRelativeFilesystemTestSource : IFilesystemTestSource
-{
+public interface IRelativeFilesystemTestSource : IFilesystemTestSource {
 
     public IEnumerable SourceSingleFileRelative => GetSingleFileRelativeSource.Select(file => new TestCaseData(file.file, file.query));
     public IEnumerable<(IPurePath file, IPurePath query)> GetSingleFileRelativeSource { get; }
 }
 
-public abstract class RelativeFilesystemTestSourceBase : IRelativeFilesystemTestSource
-{
+public abstract class RelativeFilesystemTestSourceBase : IRelativeFilesystemTestSource {
     public IEnumerable<IPurePath> GetFileFlatFileName => Enumerable.Repeat(string.Empty.AsPath(), 1);
     public IEnumerable<IPurePath[]> GetFilesFlatFileNames => Enumerable.Repeat(new[] { string.Empty.AsPath() }, 1);
 

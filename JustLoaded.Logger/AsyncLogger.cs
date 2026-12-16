@@ -5,22 +5,18 @@ namespace JustLoaded.Logger;
 /// <summary>
 /// Modules used by an AsyncLogger may not be used by another ILogger
 /// </summary>
-public class AsyncLogger : LoggerBase {
-    
+/// <remarks>
+/// Modules used by an AsyncLogger may not be used by another ILogger
+/// </remarks>
+public class AsyncLogger(TimeSpan semaphoreTimeout, params ILogModule[] modules) : LoggerBase(modules) {
+
     private Thread? _thread;
 
     private readonly ConcurrentQueue<(string message, LogLevel level, LogFilter filter)> _queue = new();
 
-    private readonly Semaphore _semaphore = new Semaphore(0, int.MaxValue);
+    private readonly Semaphore _semaphore = new(0, int.MaxValue);
 
-    private readonly TimeSpan _timeout;
-    
-    /// <summary>
-    /// Modules used by an AsyncLogger may not be used by another ILogger
-    /// </summary>
-    public AsyncLogger(TimeSpan semaphoreTimeout, params ILogModule[] modules) : base(modules) {
-        _timeout = semaphoreTimeout;
-    }
+    private readonly TimeSpan _timeout = semaphoreTimeout;
 
     public override void Log(string message, LogLevel level, LogFilter filter) {
         if (!filterFlags.Contains(filter)) {
@@ -32,15 +28,15 @@ public class AsyncLogger : LoggerBase {
 
     public override void AddModules(params ILogModule[] modulesIn) {
         lock (base.modules) {
-            base.AddModules(modulesIn);   
+            base.AddModules(modulesIn);
         }
     }
-    
+
     public void Start() {
         if (_thread != null) {
             throw new ApplicationException("Logger thread already started");
         }
-        
+
         _thread = new Thread(ThreadLoop);
         _thread.Start();
     }
@@ -51,13 +47,13 @@ public class AsyncLogger : LoggerBase {
             _queue.TryDequeue(out var message);
             PrintMessage(message);
         } while (_thread != null);
-        
+
         //Dispose was called
         //1. Print remaining messages
         while (_queue.TryDequeue(out var message)) {
             PrintMessage(message);
         }
-        
+
         //2. Dispose modules
         lock (modules) {
             base.Dispose();
@@ -71,7 +67,7 @@ public class AsyncLogger : LoggerBase {
             }
         }
     }
-    
+
     public override void Dispose() {
         _thread = null;
     }

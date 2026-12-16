@@ -13,10 +13,10 @@ public struct BoundContentKey<TContent> : IEquatable<BoundContentKey<TContent>> 
     public static BoundContentKey<TContent> Make(in ContentKey contentKey, in ContentKey? databaseKey = null) {
         return new BoundContentKey<TContent>(contentKey, databaseKey);
     }
-    
+
     private BoundContentKey(in ContentKey contentKey, in ContentKey? databaseKey) {
-        this._contentKey = contentKey;
-        this._databaseKey = databaseKey;
+        _contentKey = contentKey;
+        _databaseKey = databaseKey;
         _hash = null;
     }
 
@@ -33,7 +33,7 @@ public struct BoundContentKey<TContent> : IEquatable<BoundContentKey<TContent>> 
             return cachedDb.GetContent<TContent>(_contentKey);
         }
         var master = masterDb ?? GlobalDatabases.Master;
-        
+
         if (_databaseKey != null) {
             cachedDb = master.GetDatabase<TContent>(_databaseKey.Value);
         }
@@ -44,7 +44,7 @@ public struct BoundContentKey<TContent> : IEquatable<BoundContentKey<TContent>> 
 
         return cachedDb.GetContent<TContent>(_contentKey);
     }
-    
+
     public bool Equals(BoundContentKey<TContent> other) {
         return _contentKey.Equals(other._contentKey) && _databaseKey.Equals(other._databaseKey);
     }

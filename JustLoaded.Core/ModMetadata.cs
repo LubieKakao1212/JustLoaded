@@ -7,14 +7,14 @@ namespace JustLoaded.Core;
 public class ModMetadata : IAttachmentProvider {
 
     public string ModId { get; protected init; }
-    
+
     [NotNull] protected internal Dictionary<string, Order>? HardDependencies { get; protected init; }
     [NotNull] protected internal Dictionary<string, Order>? SoftDependencies { get; protected init; }
-    
+
     private readonly IAttachmentProvider _attachmentProviderImpl = new AttachmentProviderBase();
 
-    private ModMetadata() {
-        
+    private ModMetadata(string modId) {
+        ModId = modId;
     }
 
     public IEnumerable<string> ListDependencies(ModDependencyType depType, Order depOrder) {
@@ -30,7 +30,7 @@ public class ModMetadata : IAttachmentProvider {
             }
         }
     }
-    
+
     public static Builder Create(string modId) {
         return new Builder(modId);
     }
@@ -50,29 +50,25 @@ public class ModMetadata : IAttachmentProvider {
     }
 
     #endregion
-    
-    
-    public class Builder : IMutableAttachmentProvider<Builder> {
 
-        protected readonly string modId;
+
+    public class Builder(string modId) : IMutableAttachmentProvider<Builder> {
+
+        protected readonly string modId = modId;
         protected readonly Dictionary<string, Order> requiredDependencies = new();
         protected readonly Dictionary<string, Order> optionalDependencies = new();
 
         private readonly IMutableAttachmentProvider<AttachmentProviderImpl> _attachmentProviderImpl = new AttachmentProviderImpl();
 
-        public Builder(string modId) {
-            this.modId = modId;
-        }
-
         public Builder AddRequiredDependencies(Order order, params string[] deps) {
-            foreach (var depId in deps) {
+            foreach (string depId in deps) {
                 requiredDependencies.Add(depId, order);
             }
             return this;
         }
-        
+
         public Builder AddOptionalDependencies(Order order, params string[] deps) {
-            foreach (var depId in deps) {
+            foreach (string depId in deps) {
                 optionalDependencies.Add(depId, order);
             }
             return this;
@@ -82,15 +78,14 @@ public class ModMetadata : IAttachmentProvider {
             requiredDependencies.Add(depId, order);
             return this;
         }
-        
+
         public Builder AddOptionalDependency(Order order, string depId) {
             optionalDependencies.Add(depId, order);
             return this;
         }
-        
+
         public ModMetadata Build() {
-            return new ModMetadata() {
-                ModId = modId,
+            return new ModMetadata(modId) {
                 HardDependencies = requiredDependencies,
                 SoftDependencies = optionalDependencies
             };
@@ -113,7 +108,7 @@ public class ModMetadata : IAttachmentProvider {
             _attachmentProviderImpl.AddAttachment(attachment);
             return this;
         }
-        
+
         public T GetOrAddAttachment<T>(Func<T> constructor) where T : class {
             return _attachmentProviderImpl.GetOrAddAttachment(constructor);
         }

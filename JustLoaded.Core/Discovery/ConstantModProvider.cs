@@ -1,12 +1,8 @@
 namespace JustLoaded.Core.Discovery;
 
-public class ConstantModProvider : IModProvider {
+public class ConstantModProvider(params Mod[] mods) : IModProvider {
 
-    private readonly Mod[] _mods;
-    
-    public ConstantModProvider(params Mod[] mods) {
-        this._mods = mods;
-    }
+    private readonly Mod[] _mods = mods;
 
     public IEnumerable<Mod> DiscoverMods() {
         return _mods;

@@ -15,10 +15,10 @@ public class ModWhichAddsALoadingPhase {
 
 [FromMod(ModWhichAddsALoadingPhase.ModId)]
 public class ModWhichAddsALoadingPhaseInitializer : IModInitializer {
-    
+
     public void SystemInit(Mod thisMod, OrderedResolver<ILoadingPhase> phases) {
         phases.New(new ContentKey(ModWhichAddsALoadingPhase.ModId, "print-mods"), new ListModsLoadingPhase())
             .Register();
     }
-    
+
 }

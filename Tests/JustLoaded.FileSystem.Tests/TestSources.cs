@@ -5,8 +5,7 @@ using static JustLoaded.FileSystem.Tests.IFilesystemTestSource;
 
 namespace JustLoaded.FileSystem.Tests;
 
-public interface IFilesystemTestSource
-{
+public interface IFilesystemTestSource {
 
     public IEnumerable SourceSingleFileFlat => GetFileFlatFileName.Select(file => new TestCaseData(file));
     public IEnumerable SourceGetMultipleFiles => GetFilesFlatFileNames.Select(arr => new TestCaseData((IEnumerable<IPurePath>)arr));
@@ -25,13 +24,11 @@ public interface IFilesystemTestSource
 
     #region Utilities
 
-    public static TestCaseData MakeTestCase<TQuery>((TQuery query, IPurePath[] files, IPurePath[] results) source)
-    {
+    public static TestCaseData MakeTestCase<TQuery>((TQuery query, IPurePath[] files, IPurePath[] results) source) {
         return new TestCaseData(source.query, source.files, source.results);
     }
 
-    public static IPurePath[] PathsWithBlankSource(params string[] paths)
-    {
+    public static IPurePath[] PathsWithBlankSource(params string[] paths) {
         return paths.Select(s => s.AsPath()).ToArray();
     }
 
@@ -39,8 +36,7 @@ public interface IFilesystemTestSource
 
 }
 
-public class FilesystemTestSource : IFilesystemTestSource
-{
+public class FilesystemTestSource : IFilesystemTestSource {
 
     public IEnumerable<IPurePath> GetFileFlatFileName => PathsWithBlankSource("coolFile", "dir/coolFile", "dir1/coolFile");
 
@@ -52,10 +48,8 @@ public class FilesystemTestSource : IFilesystemTestSource
         PathsWithBlankSource("dir/file1", "dir/file2")
     ];
 
-    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListDirsSource
-    {
-        get
-        {
+    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListDirsSource {
+        get {
             yield return ("./".AsPath(), PathsWithBlankSource("dir/file1", "file2"), PathsWithBlankSource("dir"));
             yield return ("./".AsPath(), PathsWithBlankSource("dir/file1", "dir/file2"), PathsWithBlankSource("dir"));
             yield return ("./".AsPath(), PathsWithBlankSource("dir/file1", "dir2/file2"), PathsWithBlankSource("dir", "dir2"));
@@ -66,10 +60,8 @@ public class FilesystemTestSource : IFilesystemTestSource
         }
     }
 
-    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListFilesShallowSource
-    {
-        get
-        {
+    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListFilesShallowSource {
+        get {
             yield return ("./".AsPath(), PathsWithBlankSource("dir/file1", "file2"), PathsWithBlankSource("file2"));
             yield return ("./".AsPath(), PathsWithBlankSource("dir/file1", "dir/file2"), PathsWithBlankSource());
             yield return ("./dir".AsPath(), PathsWithBlankSource("dir/file1", "dir2/file2"), PathsWithBlankSource("dir/file1")); //Duplicate?
@@ -79,20 +71,16 @@ public class FilesystemTestSource : IFilesystemTestSource
         }
     }
 
-    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListFilesRecursiveSource
-    {
-        get
-        {
+    public IEnumerable<(IPurePath query, IPurePath[] files, IPurePath[] results)> GetListFilesRecursiveSource {
+        get {
             yield return (".".AsPath(), PathsWithBlankSource("dir/file1", "file2"), PathsWithBlankSource("file2", "dir/file1"));
             yield return ("dir".AsPath(), PathsWithBlankSource("dir/file1", "dir2/file2"), PathsWithBlankSource("dir/file1"));
             yield return (".".AsPath(), PathsWithBlankSource("dir/dir1/dir2/file1"), PathsWithBlankSource("dir/dir1/dir2/file1"));
         }
     }
 
-    public IEnumerable<(string pattern, IPurePath[] files, IPurePath[] results)> GetListFilesPatternSource
-    {
-        get
-        {
+    public IEnumerable<(string pattern, IPurePath[] files, IPurePath[] results)> GetListFilesPatternSource {
+        get {
             yield return ("*", PathsWithBlankSource("file.json", "file.txt", "file", "apple.txt"),
                 PathsWithBlankSource("file.json", "file.txt", "file", "apple.txt"));
 

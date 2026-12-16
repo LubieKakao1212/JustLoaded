@@ -3,7 +3,7 @@
 using JustLoaded.Logger;
 using LoggerExample;
 
-using AsyncLogger loggerAsync = new AsyncLogger(TimeSpan.FromSeconds(2),
+using var loggerAsync = new AsyncLogger(TimeSpan.FromSeconds(2),
     new ConsoleLogModule(),
     new StreamLogModule(File.Open("log.log", FileMode.Create, FileAccess.Write, FileShare.Read))
     );
@@ -34,6 +34,6 @@ for (int i = 0; i < 1000000; i++) {
     logger.Info("Value of \"i\"" + i);
 }
 
-File.Create(Random.Shared.Next()+".fin");
+File.Create(Random.Shared.Next() + ".fin");
 
 Console.WriteLine("Hello From the end");

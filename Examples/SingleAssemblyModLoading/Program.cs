@@ -26,4 +26,4 @@ catch (Exception e) {
     logger.Error(e.ToString());
 }
 
-logger.Info(""+ml.CurrentInitPhase);
+logger.Info("" + ml.CurrentInitPhase);

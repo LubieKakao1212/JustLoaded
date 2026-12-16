@@ -12,7 +12,7 @@ namespace MultiAssembly.FunMod;
 
 [CreateDb("item2")]
 public class Item2 {
-    
+
 }
 
 [Mod(ModId)]
@@ -22,7 +22,7 @@ public class FunMod {
 
 [FromMod(FunMod.ModId)]
 public class FunModInitializer : IModInitializer {
-    
+
     public void SystemInit(Mod thisMod, OrderedResolver<ILoadingPhase> phases) {
         var printMods = new ContentKey(FunMod.ModId, "print-mods");
         var registerDb = new ContentKey(FunMod.ModId, "register-db");

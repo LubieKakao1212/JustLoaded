@@ -25,12 +25,12 @@ public class Mod(ModMetadata metadata) : IMutableAttachmentProvider<Mod> {
     private readonly IMutableAttachmentProvider<AttachmentProviderImpl> _attachmentProviderImpl = new AttachmentProviderImpl();
 
     public Mod AddInitializer(IModInitializer initializer) {
-        if(this.Initializer != DefaultModInitializer.Instance) {
+        if (Initializer != DefaultModInitializer.Instance) {
             //TODO Exception
             throw new Exception("A mod cannot have more than one initializer");
         }
-        
-        this.Initializer = GetGlobalObject<IModInitializer>(initializer.GetType(), () => initializer);
+
+        Initializer = GetGlobalObject<IModInitializer>(initializer.GetType(), () => initializer);
         return this;
     }
 
@@ -39,7 +39,7 @@ public class Mod(ModMetadata metadata) : IMutableAttachmentProvider<Mod> {
             Console.Error.WriteLine("Duplicate assembly in " + Metadata.ModId);
             return this;
         }
-        
+
         _assemblies.Add(assembly);
         return this;
     }
@@ -53,10 +53,10 @@ public class Mod(ModMetadata metadata) : IMutableAttachmentProvider<Mod> {
     /// <returns></returns>
     /// <exception cref="ApplicationException">Thrown when value returned by <paramref name="constructor"/> is of a different type than <paramref name="objType"/></exception>
     public TCast GetGlobalObject<TCast>(Type objType, Func<object> constructor) {
-        if (_globalObjects.TryGetValue(objType, out var obj)) {
+        if (_globalObjects.TryGetValue(objType, out object? obj)) {
             return (TCast)obj;
         }
-        var newObj = constructor();
+        object newObj = constructor();
         if (newObj.GetType() != objType) {
             //TODO exception
             throw new ApplicationException("Type Mismatch");

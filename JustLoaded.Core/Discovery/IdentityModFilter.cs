@@ -5,10 +5,10 @@ namespace JustLoaded.Core.Discovery;
 /// </summary>
 public class IdentityModFilter : IModFilter {
 
-    public static readonly IdentityModFilter Instance = new IdentityModFilter();
-    
+    public static readonly IdentityModFilter Instance = new();
+
     public HashSet<Mod> FilterMods(HashSet<Mod> mods) {
         return mods;
     }
-    
+
 }

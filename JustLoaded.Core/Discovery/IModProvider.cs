@@ -6,6 +6,6 @@ namespace JustLoaded.Core.Discovery;
 public interface IModProvider {
 
     /// <returns>Mods discovered by this provider in no particular order</returns>
-    IEnumerable<Mod> DiscoverMods();
+    public IEnumerable<Mod> DiscoverMods();
 
 }

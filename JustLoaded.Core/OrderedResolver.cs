@@ -8,7 +8,7 @@ public class OrderedResolver<TContent> where TContent : notnull {
 
     private readonly Dictionary<ContentKey, HashSet<ContentKey>> _deps = new();
     private readonly Dictionary<ContentKey, TContent> _elements = new();
-    
+
     /// <summary>
     /// Remember to call <see cref="Registration.Register"/> on the returned registration
     /// </summary>
@@ -43,7 +43,7 @@ public class OrderedResolver<TContent> where TContent : notnull {
 
         return sorter.Sort().Select((key) => new KeyValuePair<ContentKey, TContent>(key, _elements[key]));
     }
-    
+
     private void Add(ContentKey key, TContent value) {
         _elements.Add(key, value);
         _deps.GetValueOrSetDefaultLazy(key, () => new HashSet<ContentKey>());
@@ -52,18 +52,18 @@ public class OrderedResolver<TContent> where TContent : notnull {
     private void AddDependency(ContentKey from, ContentKey to) {
         _deps.AddNested(from, to);
     }
-    
+
     public class Registration {
-        
+
         private readonly ContentKey _key;
         private readonly TContent _value;
         private readonly OrderedResolver<TContent> _resolver;
         private readonly Dictionary<ContentKey, Order> _order = new();
-        
+
         internal Registration(OrderedResolver<TContent> resolver, ContentKey key, TContent value) {
-            this._key = key;
-            this._value = value;
-            this._resolver = resolver;
+            _key = key;
+            _value = value;
+            _resolver = resolver;
         }
 
         public Registration WithOrder(ContentKey relativeTo, Order order) {
@@ -83,7 +83,7 @@ public class OrderedResolver<TContent> where TContent : notnull {
                         continue;
                     default:
                         //TODO use logger
-                        Console.Out.WriteLine($"Using order { Order.Any } does nothing for order only dependencies");
+                        Console.Out.WriteLine($"Using order {Order.Any} does nothing for order only dependencies");
                         continue;
                 }
             }

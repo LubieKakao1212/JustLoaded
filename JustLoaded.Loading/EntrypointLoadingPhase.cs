@@ -7,10 +7,10 @@ namespace JustLoaded.Loading;
 public abstract class EntrypointLoadingPhase<TEntrypoint> : ILoadingPhase {
 
     protected EntrypointLoadingPhase() { }
-    
+
     public void Load(ModLoaderSystem modLoader) {
         var mods = modLoader.Mods;
-        
+
         Setup(modLoader);
         foreach (var mod in mods) {
             bool foundEntrypoint = false;
@@ -22,14 +22,14 @@ public abstract class EntrypointLoadingPhase<TEntrypoint> : ILoadingPhase {
                     foundEntrypoint = true;
 
                     var entrypoint = mod.GetGlobalObject<TEntrypoint>(entrypointType, () => Activator.CreateInstance(entrypointType)!);
-                    
+
                     HandleEntrypointFor(mod, entrypoint, modLoader);
                 }
             }
         }
         Finish(modLoader);
     }
-    
+
     protected virtual void Setup(ModLoaderSystem modLoader) { }
 
     protected abstract void HandleEntrypointFor(Mod mod, TEntrypoint entrypoint, ModLoaderSystem modLoader);

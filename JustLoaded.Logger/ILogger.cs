@@ -4,9 +4,9 @@ using System.Text;
 namespace JustLoaded.Logger;
 
 public interface ILogger {
-    
+
     public void Log(string message, LogLevel level, LogFilter filter);
-    
+
     public void LogTrace(LogLevel level, LogFilter filter) {
         //TODO Apply filter (If bottleneck)
         var trace = new StackTrace(1, true);
@@ -22,21 +22,21 @@ public interface ILogger {
             //         sb.Append(type.FullName + ".");
             //     }
             // }
-            
+
             sb.Append(frame);
         }
-        
+
         Log(sb.ToString(), level, filter);
     }
-    
+
     public void Info(string message, LogFilter filter = LogFilter.Always) {
         Log(message, LogLevel.Info, filter);
     }
-    
+
     public void Warning(string message, LogFilter filter = LogFilter.Always) {
         Log(message, LogLevel.Warning, filter);
     }
-    
+
     public void Error(string message, LogFilter filter = LogFilter.Always) {
         Log(message, LogLevel.Error, filter);
     }

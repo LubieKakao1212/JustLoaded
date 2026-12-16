@@ -17,20 +17,20 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
 
     private readonly IModProvider _modProvider;
     private readonly IModFilter _modFilter;
-    
+
     private readonly List<ILoadingPhase> _loadingPhases = new();
     private readonly List<Mod> _mods = new();
     private readonly HashSet<Mod> _modsSet = new();
 
     private readonly IMutableAttachmentProvider<AttachmentProviderImpl> _attachmentProviderImpl = new AttachmentProviderImpl();
-    
+
     private ModLoaderSystem(IModProvider modProvider, IModFilter modFilter) {
         _modProvider = modProvider;
         _modFilter = modFilter;
         RegisterDefault();
         CurrentInitPhase = InitializationPhase.Created;
     }
-    
+
     public void DiscoverMods() {
         CurrentInitPhase.AssertBefore(InitializationPhase.DiscoveringMods);
         CurrentInitPhase = InitializationPhase.DiscoveringMods;
@@ -52,7 +52,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
             CurrentInitPhase = InitializationPhase.ErroredInvalidState;
         }
         CurrentInitPhase.AssertBefore(InitializationPhase.ModsSet);
-        
+
         _modsSet.UnionWith(mods);
         CurrentInitPhase = InitializationPhase.ModsSet;
     }
@@ -64,14 +64,14 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
     /// </summary>
     public void ResolveDependencies() {
         CurrentInitPhase.AssertAt(InitializationPhase.ModsSet);
-        
+
         var modKeys = new HashSet<string>();
         var modsByKey = new Dictionary<string, Mod>();
         #region Get Keys and handle duplicates
 
         var duplicates = new Dictionary<string, int>();
         foreach (var mod in _modsSet) {
-            var key = mod.Metadata.ModId;
+            string key = mod.Metadata.ModId;
             if (modKeys.Contains(key)) {
                 duplicates.PreIncrement(key);
             }
@@ -91,21 +91,21 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
             modsByKey.Add(mod.Metadata.ModId, mod);
         }
         #endregion
-        
+
         #region Validate Required
 
         var failedDependencies = new HashSet<(string mod, string dependency)>();
         foreach (var mod in _modsSet) {
             var meta = mod.Metadata;
-            foreach (var dep in meta.HardDependencies.Keys) {
+            foreach (string dep in meta.HardDependencies.Keys) {
                 if (!modKeys.Contains(dep)) {
                     failedDependencies.Add((meta.ModId, dep));
                 }
             }
         }
-        foreach (var failed in failedDependencies) {
+        foreach (var (mod, dependency) in failedDependencies) {
             //TODO use logger (Error)
-            Console.Error.WriteLine($"Missing dependency { failed.dependency } is required by { failed.mod }");
+            Console.Error.WriteLine($"Missing dependency {dependency} is required by {mod}");
             CurrentInitPhase = InitializationPhase.ErroredMissingModDependencies;
         }
         if (!IsOk()) {
@@ -116,10 +116,10 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
         #region Sort
 
         var sorter = new TopoSorter<string>();
-        foreach (var key in modKeys) {
+        foreach (string key in modKeys) {
             sorter.AddElement(key);
         }
-        
+
         //Required
         foreach (var mod in _modsSet) {
             var meta = mod.Metadata;
@@ -143,13 +143,13 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
             foreach (var dep in meta.SoftDependencies) {
                 if (dep.Value == Order.Any) {
                     //TODO use logger
-                    Console.Out.WriteLine($"Optional dependency with { Order.Any } found for { meta.ModId } on { dep }, this does nothing and be skipped");
+                    Console.Out.WriteLine($"Optional dependency with {Order.Any} found for {meta.ModId} on {dep}, this does nothing and be skipped");
                     continue;
                 }
                 if (!modKeys.Contains(dep.Key)) {
                     continue;
                 }
-                
+
                 switch (dep.Value) {
                     case Order.After:
                         sorter.AddDependency(meta.ModId, dep.Key);
@@ -162,7 +162,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
                 }
             }
         }
-        
+
         _mods.AddRange(sorter.Sort().Select((key) => modsByKey[key]));
         #endregion
 
@@ -176,7 +176,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
     public void InitMods() {
         CurrentInitPhase.AssertAt(InitializationPhase.DependenciesResolved);
         CurrentInitPhase = InitializationPhase.ModSystemInitializing;
-        
+
         var resolver = new OrderedResolver<ILoadingPhase>();
         try {
             foreach (var mod in _mods) {
@@ -187,7 +187,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
             CurrentInitPhase = InitializationPhase.ErroredGeneric;
             throw;
         }
-        
+
 
         _loadingPhases.AddRange(resolver.Resolve().Select(pair => pair.Value));
         CurrentInitPhase = InitializationPhase.ModSystemInitialized;
@@ -213,7 +213,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
 
         CurrentInitPhase = InitializationPhase.Ready;
     }
-    
+
     private void RegisterDefault() {
     }
 
@@ -230,7 +230,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
     }
 
     #region AttachmentProvider
-        
+
     public T? GetAttachment<T>() where T : class {
         return _attachmentProviderImpl.GetAttachment<T>();
     }
@@ -253,7 +253,7 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
     }
 
     #endregion
-    
+
     public class Builder(IModProvider modProvider) {
 
         public IModFilter? ModFilter { get; init; }
@@ -262,6 +262,6 @@ public class ModLoaderSystem : IMutableAttachmentProvider<ModLoaderSystem> {
             var filter = ModFilter ?? IdentityModFilter.Instance;
             return new ModLoaderSystem(modProvider, filter);
         }
-        
+
     }
 }
