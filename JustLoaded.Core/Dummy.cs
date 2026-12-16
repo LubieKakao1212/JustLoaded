@@ -1,4 +1,2 @@
-namespace System.Runtime.CompilerServices
-{
-    class IsExternalInit { }
-}
+namespace System.Runtime.CompilerServices; 
+internal class IsExternalInit { }

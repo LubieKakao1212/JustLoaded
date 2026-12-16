@@ -6,22 +6,18 @@ namespace JustLoaded.FileSystem.Tests.Physical;
 /// <summary>
 ///     TODO fix absolute paths
 /// </summary>
-public class PhysicalFileSystemTests : FilesystemTester<PhysicalFilesystem, FilesystemTestSource>
-{
+public class PhysicalFileSystemTests : FilesystemTester<PhysicalFilesystem, FilesystemTestSource> {
 
-    protected override PhysicalFilesystem SetupFilesystem()
-    {
+    protected override PhysicalFilesystem SetupFilesystem() {
         return new PhysicalFilesystem(FileHelper.ResourcesPath);
     }
 
-    protected override void MakeFile(IPurePath fileName, string content)
-    {
+    protected override void MakeFile(IPurePath fileName, string content) {
         FileHelper.CreateFile(fileName.ToPosix(), content);
     }
 
     [TearDown]
-    public void TearDown2()
-    {
+    public void TearDown2() {
         var path = new PosixPath(FileHelper.ResourcesPath.ToPosix());
         path.Delete(true);
     }

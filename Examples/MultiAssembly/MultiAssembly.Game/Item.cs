@@ -4,5 +4,5 @@ namespace MultiAssembly.Game;
 
 [CreateDb("item")]
 public class Item {
-    
+
 }

@@ -33,13 +33,13 @@ catch (Exception e) {
 
 var log = ml.GetRequiredAttachment<ILogger>();
 
-log.Info(""+ml.CurrentInitPhase);
+log.Info("" + ml.CurrentInitPhase);
 
 var items = (IContentDatabase<Item>?)ml.GetRequiredAttachment<IMasterDatabase>().GetByContentType<Item>();
 
 
 foreach (var key in items!.ContentKeys) {
-    log.Info("Item: "+key);
+    log.Info("Item: " + key);
 }
 
 

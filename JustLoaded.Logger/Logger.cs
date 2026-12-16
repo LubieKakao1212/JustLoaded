@@ -1,9 +1,6 @@
 ﻿namespace JustLoaded.Logger;
 
-public class Logger : LoggerBase {
-    public Logger(params ILogModule[] modules) : base(modules) {
-    }
-
+public class Logger(params ILogModule[] modules) : LoggerBase(modules) {
     public override void Log(string message, LogLevel level, LogFilter filter) {
         if (!filterFlags.Contains(filter)) {
             return;
@@ -12,5 +9,5 @@ public class Logger : LoggerBase {
             module.ProcessMessage(message, level, filter);
         }
     }
-    
+
 }

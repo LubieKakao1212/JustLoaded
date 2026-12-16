@@ -8,7 +8,7 @@ public class SomeClass {
         logger.LogTrace(LogLevel.Info, LogFilter.Debug);
         new SomeClass().SomeInstanceMethod(logger);
     }
-    
+
     public void SomeInstanceMethod(ILogger logger) {
         logger.Info("nbdi ulfgiAB Vgyu bhscy g jhsgyuxh");
         logger.Info("nbdi ulfgiAB Vgyu bhscy g jhsgyuxh");

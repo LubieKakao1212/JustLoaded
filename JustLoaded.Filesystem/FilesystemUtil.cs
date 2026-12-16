@@ -9,13 +9,13 @@ public static class FilesystemUtil {
         //TODO
         //path.Matches(purePath => !purePath.IsAbsolute(), () => new ());
         path = path.Relative();
-        
+
         var parts = new List<string>(path.Parts);
         var stack = new Stack<string>(parts.Count);
-        
-        var upCount = 0;
 
-        foreach (var part in parts) {
+        int upCount = 0;
+
+        foreach (string part in parts) {
             if (part.Equals("..")) {
                 if (!stack.TryPop(out _)) {
                     upCount++;
@@ -25,18 +25,15 @@ public static class FilesystemUtil {
                 stack.Push(part);
             }
         }
-        
-        if (!stack.TryPop(out var first)) {
-            switch (upCount) {
-                case 0:
-                    return new PurePosixPath("");
-                case 1:
-                    return new PurePosixPath("..");
-                default:
-                    return new PurePosixPath(Enumerable.Repeat("..", upCount - 1).MergePathsReverse(".."));
-            }
+
+        if (!stack.TryPop(out string? first)) {
+            return upCount switch {
+                0 => new PurePosixPath(""),
+                1 => new PurePosixPath(".."),
+                _ => new PurePosixPath(Enumerable.Repeat("..", upCount - 1).MergePathsReverse("..")),
+            };
         }
-        
+
         return new PurePosixPath(stack.Concat(Enumerable.Repeat("..", upCount)).MergePathsReverse(first));
     }
 
@@ -45,7 +42,7 @@ public static class FilesystemUtil {
         path.Dirname.StartsWith("..").Matches(b => !b, () => new DirectoryNotFoundException());
         return path;
     }
-    
+
     /*public static string CollapsePath(this string path) {
         if (path == ".") {
             return "";
@@ -102,20 +99,20 @@ public static class FilesystemUtil {
 
         return CollapseAbsolutePath(filePath);
     }*/
-    
+
     public static string MergePathsReverse(this IEnumerable<string> elements, string first) {
         return elements.Aggregate(first, (acc, str) => str + '/' + acc);
     }
-    
+
     public static bool MatchPattern(this string str, string pattern) {
-        var segments = pattern.Split('*');
-        foreach (var segment in segments) {
+        string[] segments = pattern.Split('*');
+        foreach (string segment in segments) {
             //var segment = p.Replace("*", "");
-            var location = str.IndexOf(segment, StringComparison.Ordinal);
+            int location = str.IndexOf(segment, StringComparison.Ordinal);
             if (location < 0) {
                 return false;
             }
-            str = str.Substring(location + segment.Length);
+            str = str[(location + segment.Length)..];
         }
         return true;
     }

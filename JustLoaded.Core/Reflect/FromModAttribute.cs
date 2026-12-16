@@ -1,11 +1,7 @@
 namespace JustLoaded.Core.Reflect;
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-public sealed class FromModAttribute : Attribute {
+public sealed class FromModAttribute(string modId) : Attribute {
 
-    public readonly String modId;
-    
-    public FromModAttribute(String modId) {
-        this.modId = modId;
-    }
+    public readonly string modId = modId;
 }

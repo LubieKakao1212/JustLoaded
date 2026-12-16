@@ -5,8 +5,7 @@ using PathLib;
 namespace JustLoaded.Filesystem;
 
 /// <remarks>Does not support moving up i.e. "../CoolDirectory/CoolFile"</remarks>
-public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem
-{
+public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem {
 
     private static readonly char[] DefaultIllegalCharacters =
     [
@@ -14,33 +13,27 @@ public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem
         '*',
         ' '
     ];
-    private readonly Dictionary<string, VirtualFilesystem> _directories = new Dictionary<string, VirtualFilesystem>();
+    private readonly Dictionary<string, VirtualFilesystem> _directories = new();
 
-    private readonly Dictionary<string, byte[]> _files = new Dictionary<string, byte[]>();
+    private readonly Dictionary<string, byte[]> _files = new();
 
-    public VirtualFilesystem() : this(DefaultIllegalCharacters)
-    {
+    public VirtualFilesystem() : this(DefaultIllegalCharacters) {
 
     }
 
-    public Stream OpenFile(IPurePath filePath)
-    {
+    public Stream OpenFile(IPurePath filePath) {
         return CallForPath(filePath, false,
-            (system, file) => !system._files.TryGetValue(file, out var content) ? throw new FileNotFoundException() : new MemoryStream(content));
+            (system, file) => !system._files.TryGetValue(file, out byte[]? content) ? throw new FileNotFoundException() : new MemoryStream(content));
     }
 
-    public IEnumerable<IPurePath> ListFiles(IPurePath path, string pattern = "*", bool recursive = false)
-    {
+    public IEnumerable<IPurePath> ListFiles(IPurePath path, string pattern = "*", bool recursive = false) {
         var purePath = CutDot(path);
 
-        var stringPath = purePath.ToPosix();
+        string stringPath = purePath.ToPosix();
         return CallForPath(purePath, false,
-            (system, file) =>
-            {
-                if (file != string.Empty)
-                {
-                    if (!system._directories.TryGetValue(file, out var s))
-                    {
+            (system, file) => {
+                if (file != string.Empty) {
+                    if (!system._directories.TryGetValue(file, out var s)) {
                         throw new DirectoryNotFoundException();
                     }
                     system = s;
@@ -48,10 +41,8 @@ public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem
 
                 var list = system._files.Keys.Select(f => new PurePosixPath(stringPath, f)).ToList<IPurePath>();
 
-                if (recursive)
-                {
-                    foreach (var directory in system._directories)
-                    {
+                if (recursive) {
+                    foreach (var directory in system._directories) {
                         list.AddRange(directory.Value.ListFiles(new PurePosixPath(string.Empty), pattern, recursive).Select(p => path.Join(directory.Key.AsPath(), p)));
                     }
                 }
@@ -60,17 +51,15 @@ public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem
             });
     }
 
-    public IEnumerable<IPurePath> ListPaths(IPurePath path)
-    {
+    public IEnumerable<IPurePath> ListPaths(IPurePath path) {
         var purePath = CutDot(path);
         return CallForPath(purePath, false,
-            (system, file) =>
-            {
-                if (file == string.Empty)
+            (system, file) => {
+                if (file == string.Empty) {
                     return system._directories.Keys.Select(str => purePath.Join(str));
+                }
 
-                if (!system._directories.TryGetValue(file, out var s))
-                {
+                if (!system._directories.TryGetValue(file, out var s)) {
                     throw new DirectoryNotFoundException();
                 }
                 system = s;
@@ -78,73 +67,59 @@ public class VirtualFilesystem(params char[] illegalCharacters) : IFilesystem
             });
     }
 
-    public void AddFile(IPurePath filePath, string content)
-    {
+    public void AddFile(IPurePath filePath, string content) {
         AddFile(filePath, Encoding.ASCII.GetBytes(content));
     }
 
-    private void AddFile(IPurePath filePath, byte[] data)
-    {
+    private void AddFile(IPurePath filePath, byte[] data) {
         CallForPath(filePath, true,
-            (system, file) =>
-            {
+            (system, file) => {
                 system._files.Add(file, data);
                 return 0;
             });
     }
 
-    private T CallForPath<T>(IPurePath path, bool createDirs, Func<VirtualFilesystem, string, T> action)
-    {
+    private T CallForPath<T>(IPurePath path, bool createDirs, Func<VirtualFilesystem, string, T> action) {
         path = path.CollapseAbsolutePath();
-        var stringPath = path.ToPosix();
-        if (stringPath.IndexOfAny(illegalCharacters) >= 0)
-        {
+        string stringPath = path.ToPosix();
+        if (stringPath.IndexOfAny(illegalCharacters) >= 0) {
             throw new ArgumentException("Path contains invalid characters");
         }
 
         var parts = new List<string>(path.Parts);
 
-        if (parts[0].Equals("."))
-        {
-            if (parts.Count == 1)
-            {
+        if (parts[0].Equals(".")) {
+            if (parts.Count == 1) {
                 return action(this, "");
             }
             parts.RemoveAt(0);
         }
 
-        if (!path.HasComponents(PathComponent.Dirname))
-        {
+        if (!path.HasComponents(PathComponent.Dirname)) {
             return action(this, path.Filename);
         }
-        var first = parts[0];
-        if (_files.ContainsKey(first))
-        {
+        string first = parts[0];
+        if (_files.ContainsKey(first)) {
             throw new DirectoryNotFoundException("not a directory");
         }
         VirtualFilesystem vfs;
 
-        if (createDirs)
-        {
+        if (createDirs) {
             vfs = _directories.GetValueOrSetDefaultLazy(first, () => new VirtualFilesystem(illegalCharacters));
         }
-        else if (_directories.TryGetValue(first, out var fs))
-        {
+        else if (_directories.TryGetValue(first, out var fs)) {
             vfs = fs;
         }
-        else
-        {
+        else {
             throw new DirectoryNotFoundException($"Not such file or directory: {path.ToPosix()}");
         }
 
         return vfs.CallForPath(new PurePosixPath(parts.Skip(1).ToArray()), createDirs, action);
     }
 
-    private static IPurePath CutDot(IPurePath purePath)
-    {
-        var p = purePath.Parts.ToArray();
-        if (p.Length > 1 && p[0] == ".")
-        {
+    private static IPurePath CutDot(IPurePath purePath) {
+        string[] p = purePath.Parts.ToArray();
+        if (p.Length > 1 && p[0] == ".") {
             purePath = purePath.RelativeTo(PathExtensions.Local);
         }
 

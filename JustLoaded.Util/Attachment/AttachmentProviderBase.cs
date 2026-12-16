@@ -4,7 +4,7 @@ namespace JustLoaded.Util.Attachment;
 
 public class AttachmentProviderBase : IAttachmentProvider {
     private readonly Dictionary<Type, object> _attachments = new();
-    
+
     protected void AddAttachment<T>(T attachment) where T : class {
         _attachments.Add(typeof(T), attachment);
     }
@@ -12,7 +12,7 @@ public class AttachmentProviderBase : IAttachmentProvider {
     protected T GetOrAddAttachment<T>(Func<T> constructor) where T : class {
         return (T)_attachments.GetValueOrSetDefaultLazy(typeof(T), constructor);
     }
-    
+
     public T? GetAttachment<T>() where T : class {
         return _attachments.GetValueOrDefault(typeof(T)) as T;
     }

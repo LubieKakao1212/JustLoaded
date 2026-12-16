@@ -3,16 +3,13 @@ using PathLib;
 
 namespace JustLoaded.FileSystem.Tests.Virtual;
 
-public class VirtualFilesystemTests : FilesystemTester<VirtualFilesystem, FilesystemTestSource>
-{
+public class VirtualFilesystemTests : FilesystemTester<VirtualFilesystem, FilesystemTestSource> {
 
-    protected override VirtualFilesystem SetupFilesystem()
-    {
+    protected override VirtualFilesystem SetupFilesystem() {
         return new VirtualFilesystem();
     }
 
-    protected override void MakeFile(IPurePath fileName, string content)
-    {
+    protected override void MakeFile(IPurePath fileName, string content) {
         fs.AddFile(fileName, content);
     }
 

@@ -1,26 +1,22 @@
-using JustLoaded.Util.Extensions;
 using JustLoaded.Util.Algorithm;
+using JustLoaded.Util.Extensions;
 
 namespace JustLoaded.Util.Tests;
 
-public class TopoSortTests
-{
+public class TopoSortTests {
     [SetUp]
-    public void Setup()
-    {
-        
+    public void Setup() {
+
     }
 
     [Test]
-    public void Identity()
-    {
+    public void Identity() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
         var dependencies = Enumerable.Empty<(int, int)>();
-        
+
         var sorter = CreateSorter(toSort, dependencies);
 
-        foreach (var element in sorter.Sort())
-        {
+        foreach (int element in sorter.Sort()) {
             toSort.Remove(element);
         }
 
@@ -28,8 +24,7 @@ public class TopoSortTests
     }
 
     [Test]
-    public void Sort()
-    {
+    public void Sort() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
         var dependencies = new[] {
             (1, 0),
@@ -37,12 +32,12 @@ public class TopoSortTests
             (3, 0),
             (9, 7),
         };
-        
+
         var sorter = CreateSorter(toSort, dependencies);
 
         AssertSorted(sorter.Sort(), dependencies);
     }
-    
+
     [Test]
     public void Cycle() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
@@ -51,69 +46,65 @@ public class TopoSortTests
             (1, 2),
             (2, 0),
         };
-        
+
         var sorter = CreateSorter(toSort, dependencies);
         Assert.Throws<ApplicationException>(() => sorter.Sort());
     }
-    
+
     [Test]
     public void NoElementFirst() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
-        var dependencies = new [] {
+        var dependencies = new[] {
             (0, 10)
         };
-        
+
         Assert.Throws<ApplicationException>(() => CreateSorter(toSort, dependencies));
     }
 
     [Test]
     public void NoElementSecond() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
-        var dependencies = new [] {
+        var dependencies = new[] {
             (10, 0)
         };
-        
+
         Assert.Throws<ApplicationException>(() => CreateSorter(toSort, dependencies));
     }
 
-    
+
     [Test]
-    public void ResetDeps()
-    {
+    public void ResetDeps() {
         var toSort = new HashSet<int>(Enumerable.Range(0, 10));
-        
+
         var dependencies1 = new[] {
             (0, 1),
             (1, 2),
             (2, 0),
         };
-        
+
         var dependencies2 = new[] {
             (1, 0),
             (1, 2),
             (3, 0),
             (9, 7),
         };
-        
+
         var sorter = CreateSorter(toSort, dependencies1);
         sorter.ClearDependencies();
         AddDeps(sorter, dependencies2);
-        
+
         AssertSorted(sorter.Sort(), dependencies2);
     }
-    
-    private Dictionary<T, HashSet<T>> CreateGraph<T>(IEnumerable<T> elements, IEnumerable<(T source, T dependency)> dependencies) where T : notnull
-    {
+
+    private Dictionary<T, HashSet<T>> CreateGraph<T>(IEnumerable<T> elements, IEnumerable<(T source, T dependency)> dependencies) where T : notnull {
         var dictOut = new Dictionary<T, HashSet<T>>();
 
-        foreach (var element in elements)
-        {
+        foreach (var element in elements) {
             dictOut.Add(element, new());
         }
 
-        foreach (var dep in dependencies)
-        {
-            dictOut.AddNested(dep.source, dep.dependency);
+        foreach (var (source, dependency) in dependencies) {
+            dictOut.AddNested(source, dependency);
         }
 
         return dictOut;
@@ -125,27 +116,26 @@ public class TopoSortTests
             sorter.AddElement(element);
         }
 
-        foreach (var dep in dependencies) {
-            sorter.AddDependency(dep.source, dep.dependency);
+        foreach (var (source, dependency) in dependencies) {
+            sorter.AddDependency(source, dependency);
         }
 
         return sorter;
     }
 
     private TopoSorter<T> AddDeps<T>(TopoSorter<T> sorter, IEnumerable<(T source, T dependency)> dependencies) where T : notnull {
-        foreach (var dep in dependencies)
-        {
-            sorter.AddDependency(dep.source, dep.dependency);
+        foreach (var (source, dependency) in dependencies) {
+            sorter.AddDependency(source, dependency);
         }
 
         return sorter;
     }
-    
+
     private void AssertSorted<T>(IEnumerable<T> sorted, IEnumerable<(T source, T dependency)> dependencies) {
         var enumerable = sorted as T[] ?? sorted.ToArray();
         var graph = CreateGraph(enumerable, dependencies);
         var encountered = new HashSet<T>();
-        
+
         foreach (var element in enumerable) {
             foreach (var dep in graph[element]) {
                 Assert.That(encountered, Contains.Item(dep));
@@ -153,5 +143,5 @@ public class TopoSortTests
             encountered.Add(element);
         }
     }
-    
+
 }

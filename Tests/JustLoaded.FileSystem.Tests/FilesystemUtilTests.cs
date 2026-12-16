@@ -4,7 +4,7 @@ using PathLib;
 namespace JustLoaded.FileSystem.Tests;
 
 public class FilesystemUtilTests {
-    
+
     [TestCase("path", "path")]
     [TestCase("./path", "./path")]
     [TestCase("path/", "path")]
@@ -44,7 +44,7 @@ public class FilesystemUtilTests {
         }
     }
 
-    
+
     [TestCase("path.", null, true)]
     [TestCase("path..", null, true)]
     [TestCase("path", "path", false)]
@@ -74,7 +74,7 @@ public class FilesystemUtilTests {
         var pathRelativeTo = pRelativeTo.AsPath();
 
         var relative = pathBase.RelativeToFixed(pathRelativeTo);
-        
+
         Assert.That(relative.ToPosix(), Is.EqualTo(result.AsPath().ToPosix()));
     }
 }

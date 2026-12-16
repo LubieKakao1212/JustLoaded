@@ -23,10 +23,10 @@ public static class ReflectionUtil {
         return modLoader.GetAllModTypesByExtractor(assembly => assembly.GetTypesByAttribute(attributeType));
     }
     #endregion
-    
+
     public static IEnumerable<(string, Type)> GetAllModTypesByExtractor(this ModLoaderSystem modLoader, Func<Assembly, IEnumerable<Type>> typeExtractor) {
         var mods = modLoader.Mods;
-    
+
         foreach (var mod in mods) {
             foreach (var assembly in mod.Assemblies) {
                 foreach (var type in typeExtractor(assembly)) {
@@ -35,13 +35,13 @@ public static class ReflectionUtil {
             }
         }
     }
-    
+
     #endregion
-    
+
     public static IEnumerable<Type> GetModTypeByBase<TBase>(this Assembly assembly, string modId, bool includeNotAnnotated = false) {
         return GetModTypeByBase(assembly, modId, typeof(TBase), includeNotAnnotated);
     }
-    
+
     public static IEnumerable<Type> GetModTypeByBase(this Assembly assembly, string modId, Type baseType, bool includeNotAnnotated = false) {
         foreach (var type in assembly.GetTypesByBase(baseType)) {
             if (type.IsFromMod(modId, includeNotAnnotated)) {
@@ -49,11 +49,11 @@ public static class ReflectionUtil {
             }
         }
     }
-    
+
     public static IEnumerable<Type> GetModTypeByAttribute<TAttribute>(this Assembly assembly, string modId, bool includeNotAnnotated = false) where TAttribute : Attribute {
         return GetModTypeByAttribute(assembly, modId, typeof(TAttribute), includeNotAnnotated);
     }
-    
+
     public static IEnumerable<Type> GetModTypeByAttribute(this Assembly assembly, string modId, Type attributeType, bool includeNotAnnotated = false) {
         foreach (var type in assembly.GetTypesByAttribute(attributeType)) {
             if (type.IsFromMod(modId, includeNotAnnotated)) {
@@ -61,7 +61,7 @@ public static class ReflectionUtil {
             }
         }
     }
-    
+
     public static bool IsFromMod(this Type type, string modId, bool includeNotAnnotated = false) {
         var modAttrib = type.GetCustomAttribute<FromModAttribute>();
 
@@ -76,5 +76,5 @@ public static class ReflectionUtil {
 
         return false;
     }
-    
+
 }

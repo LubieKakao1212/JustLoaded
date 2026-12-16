@@ -3,48 +3,36 @@ using PathLib;
 namespace JustLoaded.Filesystem;
 
 //TODO write tests
-public class UnifiedFileSystem : IFilesystem
-{
+/// <summary>
+/// </summary>
+/// <param name="filesystems">First has more priority than last</param>
+/// <exception cref="ApplicationException"></exception>
+public class UnifiedFileSystem(IEnumerable<IFilesystem> filesystems) : IFilesystem {
 
-    private readonly List<IFilesystem> _filesystems;
+    private readonly List<IFilesystem> _filesystems = [.. filesystems];
 
-    /// <summary>
-    /// </summary>
-    /// <param name="filesystems">First has more priority than last</param>
-    /// <exception cref="ApplicationException"></exception>
-    public UnifiedFileSystem(IEnumerable<IFilesystem> filesystems) => _filesystems = [..filesystems];
-
-    public Stream? OpenFile(IPurePath path)
-    {
+    public Stream? OpenFile(IPurePath path) {
         return _filesystems.Select(fs => fs.OpenFile(path)).OfType<Stream>().FirstOrDefault();
     }
 
-    public IEnumerable<IPurePath> ListFiles(IPurePath path, string pattern = "*", bool recursive = false)
-    {
+    public IEnumerable<IPurePath> ListFiles(IPurePath path, string pattern = "*", bool recursive = false) {
         var visited = new HashSet<IPurePath>();
 
-        foreach (var fs in _filesystems)
-        {
-            foreach (var file in fs.ListFiles(path, pattern, recursive))
-            {
-                if (visited.Add(file))
-                {
+        foreach (var fs in _filesystems) {
+            foreach (var file in fs.ListFiles(path, pattern, recursive)) {
+                if (visited.Add(file)) {
                     yield return file;
                 }
             }
         }
     }
 
-    public IEnumerable<IPurePath> ListPaths(IPurePath path)
-    {
+    public IEnumerable<IPurePath> ListPaths(IPurePath path) {
         var visited = new HashSet<IPurePath>();
 
-        foreach (var fs in _filesystems)
-        {
-            foreach (var path1 in fs.ListPaths(path))
-            {
-                if (visited.Add(path1))
-                {
+        foreach (var fs in _filesystems) {
+            foreach (var path1 in fs.ListPaths(path)) {
+                if (visited.Add(path1)) {
                     yield return path1;
                 }
             }

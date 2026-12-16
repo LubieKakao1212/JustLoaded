@@ -4,25 +4,15 @@ using JustLoaded.Util;
 namespace JustLoaded.Discovery.Reflect;
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-public sealed class ModAttribute : Attribute {
-    
-    public readonly String modId;
-    
-    public ModAttribute(String modId) {
-        this.modId = modId;
-    }
+public sealed class ModAttribute(string modId) : Attribute {
+
+    public readonly string modId = modId;
 }
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
-public sealed class ModRelationAttribute : Attribute {
+public sealed class ModRelationAttribute(string relatedModId, ModDependencyType type, Order order) : Attribute {
 
-    public readonly string relatedModId;
-    public readonly ModDependencyType type;
-    public readonly Order order;
-    
-    public ModRelationAttribute(string relatedModId, ModDependencyType type, Order order) {
-        this.relatedModId = relatedModId;
-        this.type = type;
-        this.order = order;
-    }
+    public readonly string relatedModId = relatedModId;
+    public readonly ModDependencyType type = type;
+    public readonly Order order = order;
 }

@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 namespace JustLoaded.Util.Validation;
 
 public class ValidationException : Exception {
-    
+
     public ValidationException() {
     }
 
