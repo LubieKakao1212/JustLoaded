@@ -6,13 +6,16 @@ namespace JustLoaded.Content.Database;
 /// <summary>
 /// MasterDatabase contains <see cref="IContentDatabase"/> instances <br/>
 /// Contains a reference to itself under key "core:database"
-/// </summary>
-public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
-{
+public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase {
+    /// <summary>
+    /// The key under which <see cref="MasterDatabase"/> is self registered
+    /// </summary>
+    public static readonly ContentKey MasterDatabaseKey = new("core", "database");
+    
     private readonly Dictionary<Type, ContentKey> _keysByType = new();
-
+    
     public MasterDatabase() {
-        RegisterDatabase(new ContentKey("core", "database"), typeof(IContentDatabase), this, DBRegistrationType.Main);
+        RegisterDatabase(MasterDatabaseKey, typeof(IContentDatabase), this, DBRegistrationType.Main);
     }
     
     public ContentKey? KeyByContentType(Type type)
