@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using JustLoaded.Content;
 using JustLoaded.Content.Database;
+using JustLoaded.Content.Database.Exceptions;
 using JustLoaded.Core;
 using JustLoaded.Core.Loading;
 using JustLoaded.Core.Reflect;
@@ -33,21 +34,17 @@ public class RegisterContentLoadingPhase : ILoadingPhase {
                         }
                         var dbId = attrib.databaseId;
                         var contentType = field.FieldType;
-                        IContentDatabase? db;
-                        if (dbId == null) {
-                            db = masterDb.GetByContentType(contentType);
-                        }
-                        else {
-                            ContentKey dbKey = ToKey(dbId, modId);
+                        ContentKey? dbKey = dbId == null ? null : ToKey(dbId, modId);
+                        IContentDatabase db;
+                        try {
                             db = masterDb.GetDatabase(dbKey, contentType);
                         }
-
-                        if (db == null) {
+                        catch (KeyNotFoundException) {
                             logger?.Error($"Could not find database for automatic registration for { field }");
                             continue;
                         }
-                        if (!db.IsTypeSupported(contentType)) {
-                            logger?.Error($"Could not find database for automatic registration for { field }");
+                        catch (UnsupportedContentTypeException) {
+                            logger?.Error($"Database does not support content type { contentType } for automatic registration of { field }");
                             continue;
                         }
                             
