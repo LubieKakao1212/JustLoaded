@@ -10,4 +10,11 @@
     <ProjectReference Include="..\JustLoaded.Util\JustLoaded.Util.csproj" />
   </ItemGroup>
 
+  <!-- Installs the git hooks on the first restore so every contributor formats on commit.
+       Lives in one project only so it runs once per restore; skipped on CI and with HUSKY=0. -->
+  <Target Name="Husky" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(HUSKY)' != '0' And '$(CI)' != 'true'">
+    <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildThisFileDirectory).." StandardOutputImportance="Low" StandardErrorImportance="High" />
+    <Exec Command="dotnet husky install" WorkingDirectory="$(MSBuildThisFileDirectory).." StandardOutputImportance="Low" StandardErrorImportance="High" />
+  </Target>
+
 </Project>
