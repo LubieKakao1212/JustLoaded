@@ -1,39 +1,29 @@
 name: Run .NET Build
 run-name: Run .NET Build
 on:
-  release: 
+  release:
     types: [ created ]
   workflow_dispatch:
-    inputs: 
+    inputs:
       dotnet_version:
         description: ".NET Version"
         default: "10.0.x"
-#  push:
-#    branches: [master]
 
 permissions:
   packages: write
 
+env:
+  dotnet-version: ${{ inputs.dotnet_version || '10.0.x' }}
+
 jobs:
   Build-And-Test:
-    strategy:
-      matrix:
-        os: [windows]
-    env:
-      dotnet-version: ${{ inputs.dotnet_version || '10.0.x' }}
-    
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup dotnet #${{ env.dotnet-version }}
-        uses: actions/setup-dotnet@v3
-        id: setup-dotnet
+      - name: Setup dotnet ${{ env.dotnet-version }}
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: | #${{ env.dotnet-version }}
-            8.0.x
-      - name: Create temporary global.json
-        run: |
-          echo '{"sdk":{"version": "${{ steps.setup-dotnet.outputs.dotnet-version }}"}}' > ./global.json
+          dotnet-version: ${{ env.dotnet-version }}
       - name: Display dotnet version
         run: dotnet --version
       - name: Run Tests
@@ -49,23 +39,15 @@ jobs:
           - JustLoaded.Logger
           - JustLoaded.Discovery.Reflect
           - JustLoaded.Loading
-    env:
-      dotnet-version: ${{ inputs.dotnet_version || '8.0.x' }}
     runs-on: ubuntu-latest
     needs: Build-And-Test
-    
+
     steps:
       - uses: actions/checkout@v4
       - name: Setup dotnet ${{ env.dotnet-version }}
-        uses: actions/setup-dotnet@v3
-        id: setup-dotnet
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: | #${{ env.dotnet-version }}
-            8.0.x
-      - name: Create temporary global.json
-        run: |
-          echo '{"sdk":{"version": "${{ steps.setup-dotnet.outputs.dotnet-version }}"}}' > ./global.json
-      - run: ls
+          dotnet-version: ${{ env.dotnet-version }}
       - name: Pack
         run: dotnet pack ${{ matrix.project }} -c Release
       - uses: actions/upload-artifact@v4
@@ -73,7 +55,7 @@ jobs:
           name: nuget-${{ matrix.project }}
           path: ${{ matrix.project }}/bin/Release/
           if-no-files-found: error
-          retention-days: 0
+          retention-days: 1
   Publish:
     permissions:
       packages: write
@@ -87,8 +69,6 @@ jobs:
           - JustLoaded.Logger
           - JustLoaded.Discovery.Reflect
           - JustLoaded.Loading
-    env:
-      dotnet-version: ${{ inputs.dotnet_version || '8.0.x' }}
     runs-on: ubuntu-latest
     needs: Pack
 
@@ -98,16 +78,10 @@ jobs:
         with:
           name: nuget-${{ matrix.project }}
       - name: Setup dotnet ${{ env.dotnet-version }}
-        uses: actions/setup-dotnet@v3
-        id: setup-dotnet
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: | #${{ env.dotnet-version }}
-            8.0.x
-      - name: Create temporary global.json
-        run: |
-          echo '{"sdk":{"version": "${{ env.dotnet-version }}"}}' > ./global.json
+          dotnet-version: ${{ env.dotnet-version }}
       - name: Auth to Github Packages
         run: dotnet nuget add source --username ${{ github.actor }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/LubieKakao1212/index.json"
       - name: Push Package
         run: dotnet nuget push ${{ matrix.project }}.*.nupkg --source "github"
-    
