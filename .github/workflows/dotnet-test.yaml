@@ -11,23 +11,18 @@ on:
 jobs:
   Build-And-Test:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu]
+        os: [ubuntu, windows]
         dotnet-version: [10.0.x]
     runs-on: ${{ matrix.os }}-latest
-    
+
     steps:
       - uses: actions/checkout@v4
       - name: Setup dotnet ${{ matrix.dotnet-version }}
-        uses: actions/setup-dotnet@v3
-        id: setup-dotnet
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-#          dotnet-version: ${{ matrix.dotnet-version }}
-      - name: Create temporary global.json
-        run: |
-          echo '{"sdk":{"version": "${{ matrix.dotnet-version }}"}}' > ./global.json
+          dotnet-version: ${{ matrix.dotnet-version }}
       - name: Display dotnet version
         run: dotnet --version
       - name: Run Tests
