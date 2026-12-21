@@ -27,9 +27,6 @@
     <ItemGroup>
       <ProjectReference Include="..\..\JustLoaded.Content\JustLoaded.Content.csproj" />
     </ItemGroup>
-
-    <ItemGroup>
-      <None Remove="TODO.md" />
-    </ItemGroup>
+    
 
 </Project>
