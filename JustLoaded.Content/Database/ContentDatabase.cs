@@ -3,7 +3,7 @@ using JustLoaded.Util;
 
 namespace JustLoaded.Content.Database
 {
-    public class ContentDatabase<TContent> : IContentDatabase<TContent> where TContent : notnull {
+    public class ContentDatabase<TContent> : IContentDatabase<TContent> where TContent : class {
         protected readonly Dictionary<ContentKey, TContent> content = new();
         
         public event Action Locked = delegate { };
@@ -25,7 +25,9 @@ namespace JustLoaded.Content.Database
         }
 
         public virtual void AddContent(ContentKey key, TContent value) {
-            AddContent(key, typeof(TContent), value);
+            if (!TryAddInternal(key, value)) {
+                throw new ArgumentException($"Content with key {key} already exists");
+            }
         }
 
         public virtual void AddContent(ContentKey key, Type type, object value) {
@@ -33,48 +35,59 @@ namespace JustLoaded.Content.Database
                 throw new DatabaseLockedException();
             }
 
+            IContentDatabase<TContent>.AssertType(type);
+
             if (value is not TContent value1) {
-                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });;
+                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
             }
 
-            if (!content.TryAdd(key, value1)) {
-                throw new ArgumentException($"Content with key {key} already exists");
-            }
-            
-            ContentAdded(key, ref value1);
+            AddContent(key, value1);
         }
  
-        public bool TryAddContent(ContentKey key, TContent value) {
-            return TryAddContent<TContent>(key, value);
+        public virtual bool TryAddContent(ContentKey key, TContent value) {
+            return TryAddInternal(key, value);
         }
 
-        public virtual bool TryAddContent<TContent1>(ContentKey key, TContent1 value) where TContent1 : notnull {
+        private bool TryAddInternal(ContentKey key, TContent value) {
             if (IsLocked) {
-                return false;
+                throw new DatabaseLockedException();
             }
 
-            if (value is not TContent value1) {
-                return false;
-            }
-
-            if (!content.TryAdd(key, value1)) {
+            if (!content.TryAdd(key, value)) {
                 return false;
             }
             
-            ContentAdded(key, ref value1);
+            ContentAdded(key, ref value);
+            content[key] = value;
             return true;
+        }
+
+        public virtual bool TryAddContent<TContent1>(ContentKey key, TContent1 value) where TContent1 : class {
+            if (IsLocked) {
+                throw new DatabaseLockedException();
+            }
+
+            IContentDatabase<TContent>.AssertType<TContent1>();
+
+            if (value is not TContent value1) {
+                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
+            }
+
+            return TryAddContent(key, value1);
         }
 
         public virtual bool TryAddContent(ContentKey key, Type type, object value) {
             if (IsLocked) {
-                return false;
+                throw new DatabaseLockedException();
             }
 
-            if (typeof(TContent).IsAssignableFrom(type) && value is TContent value1) {
-                return TryAddContent<TContent>(key, value1);
+            IContentDatabase<TContent>.AssertType(type);
+
+            if (value is not TContent value1) {
+                throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
             }
 
-            return false;
+            return TryAddContent(key, value1);
         }
     }
 }

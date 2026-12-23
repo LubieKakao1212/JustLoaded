@@ -35,10 +35,10 @@ var log = ml.GetRequiredAttachment<ILogger>();
 
 log.Info(""+ml.CurrentInitPhase);
 
-var items = (IContentDatabase<Item>?)ml.GetRequiredAttachment<IMasterDatabase>().GetByContentType<Item>();
+var items = (IContentDatabase<Item>)ml.GetRequiredAttachment<IMasterDatabase>().GetDatabase<Item>();
 
 
-foreach (var key in items!.ContentKeys) {
+foreach (var key in items.ContentKeys) {
     log.Info("Item: "+key);
 }
 

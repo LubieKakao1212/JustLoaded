@@ -1,13 +1,11 @@
-﻿using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using JustLoaded.Content.Database.Exceptions;
+﻿using JustLoaded.Content.Database.Exceptions;
 using JustLoaded.Util;
 
 namespace JustLoaded.Content.Database
 {
     public interface IContentDatabase {
         
-        delegate void ContentAddedCallback<TContent>(ContentKey key, ref TContent content) where TContent : notnull;
+        delegate void ContentAddedCallback<TContent>(ContentKey key, ref TContent content) where TContent : class;
         event Action Locked;
         
         bool IsLocked { get; }
@@ -16,17 +14,19 @@ namespace JustLoaded.Content.Database
         void Lock();
         
         /// <summary>
+        /// Gets the content registered under the given <paramref name="key"/>, or default if not found.
         /// </summary>
         /// <exception cref="UnsupportedContentTypeException">When this <see cref="IContentDatabase"/> does not support given <typeparamref name="TContent"/> content Type</exception>
-        /// <returns>Requested Content</returns>
-        TContent? GetContent<TContent>(ContentKey key) where TContent : notnull;
+        /// <returns>Requested Content, or default if not found</returns>
+        TContent? GetContent<TContent>(ContentKey key) where TContent : class;
         
         /// <summary>
+        /// Adds content under the given <paramref name="key"/>.
         /// </summary>
         /// <exception cref="UnsupportedContentTypeException">When this <see cref="IContentDatabase"/> does not support given <typeparamref name="TContent"/> content Type</exception>
         /// <exception cref="DatabaseLockedException">When this database is locked (<see cref="IsLocked"/>)</exception>
-        /// <returns>True if element was successfully added, False if given key already exists</returns>
-        void AddContent<TContent>(ContentKey key, TContent value) where TContent : notnull;
+        /// <exception cref="ArgumentException">When content with the given <paramref name="key"/> already exists</exception>
+        void AddContent<TContent>(ContentKey key, TContent value) where TContent : class;
         
         /// <summary>
         /// Overload of <see cref="AddContent{TContent}"/> for use with reflection. <br/>
@@ -36,11 +36,12 @@ namespace JustLoaded.Content.Database
         void AddContent(ContentKey key, Type type, object value);
 
         /// <summary>
+        /// Attempts to add content under the given <paramref name="key"/>.
         /// </summary>
         /// <exception cref="UnsupportedContentTypeException">When this <see cref="IContentDatabase"/> does not support given <typeparamref name="TContent"/> content Type</exception>
         /// <exception cref="DatabaseLockedException">When this database is locked (<see cref="IsLocked"/>)</exception>
-        /// <returns>True if element was successfully added, False if any error was encountered during method execution</returns>
-        bool TryAddContent<TContent>(ContentKey key, TContent value) where TContent : notnull;
+        /// <returns>True if element was successfully added, False if given key already exists</returns>
+        bool TryAddContent<TContent>(ContentKey key, TContent value) where TContent : class;
         
         /// <summary>
         /// Overload of <see cref="TryAddContent{TContent}"/> for use with reflection. <br/>
@@ -49,11 +50,11 @@ namespace JustLoaded.Content.Database
         /// <inheritdoc cref="TryAddContent{TContent}"/>
         bool TryAddContent(ContentKey key, Type type, object value);
         
-        void RegisterContentAddedCallback<TContent>(ContentAddedCallback<TContent> callback) where TContent : notnull;
+        void RegisterContentAddedCallback<TContent>(ContentAddedCallback<TContent> callback) where TContent : class;
         
-        IEnumerable<ContentKey> GetContentKeys<TContent>() where TContent : notnull;
-        IEnumerable<KeyValuePair<ContentKey, TContent>> GetContentEntries<TContent>() where TContent : notnull;
-        IEnumerable<TContent> GetContentValues<TContent>() where TContent : notnull;
+        IEnumerable<ContentKey> GetContentKeys<TContent>() where TContent : class;
+        IEnumerable<KeyValuePair<ContentKey, TContent>> GetContentEntries<TContent>() where TContent : class;
+        IEnumerable<TContent> GetContentValues<TContent>() where TContent : class;
     
         bool IsTypeSupported(Type type)
         {
@@ -61,7 +62,7 @@ namespace JustLoaded.Content.Database
         }
     }
 
-    public interface IContentDatabase<TContent> : IContentDatabase where TContent : notnull {
+    public interface IContentDatabase<TContent> : IContentDatabase where TContent : class {
         
         event ContentAddedCallback<TContent> ContentAdded;
         
@@ -83,13 +84,11 @@ namespace JustLoaded.Content.Database
 
         IEnumerable<KeyValuePair<ContentKey, TContent1>> IContentDatabase.GetContentEntries<TContent1>() {
             AssertType<TContent1>();
-            //Should work?
             return (IEnumerable<KeyValuePair<ContentKey, TContent1>>)ContentEntries;
         }
 
         IEnumerable<TContent1> IContentDatabase.GetContentValues<TContent1>() {
             AssertType<TContent1>();
-            //Should work?
             return (IEnumerable<TContent1>)ContentValues;
         }
 
@@ -99,8 +98,7 @@ namespace JustLoaded.Content.Database
         
         bool TryAddContent(ContentKey key, TContent value);
 
-        [return: MaybeNull]
-        TContent1 IContentDatabase.GetContent<TContent1>(ContentKey key)
+        TContent1? IContentDatabase.GetContent<TContent1>(ContentKey key) where TContent1 : class
         {
             AssertType<TContent1>();
             var value = GetContent(key);
@@ -109,26 +107,53 @@ namespace JustLoaded.Content.Database
             {
                 return valueT1;
             }
-            return default;
+            return null;
         }
         
         void IContentDatabase.AddContent<TContent1>(ContentKey key, TContent1 value)
         {
+            if (IsLocked)
+            {
+                throw new DatabaseLockedException();
+            }
+
             AssertType<TContent1>();
 
             if (value is TContent valueT)
             {
                 AddContent(key, valueT);
+                return;
             }
-            throw new UnsupportedContentTypeException(typeof(TContent1), new[] { typeof(TContent) });
+            throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
         }
 
-        static void AssertType<TContent1>() where TContent1 : notnull
+        bool IContentDatabase.TryAddContent<TContent1>(ContentKey key, TContent1 value)
         {
-            if (!typeof(TContent).IsAssignableFrom(typeof(TContent1)))
+            if (IsLocked)
             {
-                throw new UnsupportedContentTypeException(typeof(TContent1), new[] { typeof(TContent) });
+                throw new DatabaseLockedException();
             }
+
+            AssertType<TContent1>();
+
+            if (value is TContent valueT)
+            {
+                return TryAddContent(key, valueT);
+            }
+            throw new UnsupportedContentTypeException(value.GetType(), new[] { typeof(TContent) });
+        }
+
+        static void AssertType(Type type)
+        {
+            if (type != typeof(TContent))
+            {
+                throw new UnsupportedContentTypeException(type, new[] { typeof(TContent) });
+            }
+        }
+
+        static void AssertType<TContent1>() where TContent1 : class
+        {
+            AssertType(typeof(TContent1));
         }
     }
 }

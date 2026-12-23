@@ -6,13 +6,16 @@ namespace JustLoaded.Content.Database;
 /// <summary>
 /// MasterDatabase contains <see cref="IContentDatabase"/> instances <br/>
 /// Contains a reference to itself under key "core:database"
-/// </summary>
-public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
-{
+public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase {
+    /// <summary>
+    /// The key under which <see cref="MasterDatabase"/> is self registered
+    /// </summary>
+    public static readonly ContentKey MasterDatabaseKey = new("core", "database");
+    
     private readonly Dictionary<Type, ContentKey> _keysByType = new();
-
+    
     public MasterDatabase() {
-        AddContent(new ContentKey("core", "database"), typeof(IContentDatabase), this);
+        RegisterDatabase(MasterDatabaseKey, typeof(IContentDatabase), this, DBRegistrationType.Main);
     }
     
     public ContentKey? KeyByContentType(Type type)
@@ -24,78 +27,45 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
         return null;
     }
 
-    public IContentDatabase? GetByContentType(Type type)
-    {
-        if (!_keysByType.TryGetValue(type, out var key))
-        {
-            return null;
-        }
-        return GetContent(key);
-    }
-    
-    public override void AddContent(ContentKey key, IContentDatabase value)
-    {
-        AddContent(key, value.GetType(), value);
-    }
-
-    public override void AddContent(ContentKey key, Type type, object value)
-    {
-        base.AddContent(key, type, value);
-    }
-
-    public override bool TryAddContent(ContentKey key, Type type, object value)
-    {
-        if (_keysByType.ContainsKey(type))
-        {
-            return false;
-        }
-
-        if (!base.TryAddContent(key, type, value))
-        {
-            return false;
-        }
-
-        _keysByType.Add(type, key);
-        return true;
-    }
-
     /// <summary>
-    /// Creates a new <see cref="ContentDatabase{TContent}"/> and registers it to this <see cref="MasterDatabase"/>"/>
+    /// Creates a new <see cref="ContentDatabase{TContent}"/> and registers it to this <see cref="MasterDatabase"/>
     /// </summary>
     /// <param name="key">The <see cref="ContentKey"/> associated with the created database</param>
     /// <param name="registrationType"></param>
-    /// <returns></returns>
-    public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull 
+    /// <returns>The created <see cref="IContentDatabase{TContent}"/></returns>
+    public IContentDatabase<TContent> CreateDatabase<TContent>(ContentKey key, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class 
     {
         var db = new ContentDatabase<TContent>();
-        RegisterDatabase(key, typeof(TContent), db, registrationType);
         RegisterDatabase(key, typeof(TContent), db, registrationType);
         return db;
     }
 
-    public void RegisterDatabase<TContent>(ContentKey key, ContentDatabase<TContent> database, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : notnull {
+    public void RegisterDatabase<TContent>(ContentKey key, ContentDatabase<TContent> database, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class {
         RegisterDatabase(key, typeof(TContent), database, registrationType);
     }
     
-    public void RegisterDatabase<TContent>(ContentKey key, IContentDatabase database, DBRegistrationType registrationType = DBRegistrationType.Any) {
+    public void RegisterDatabase<TContent>(ContentKey key, IContentDatabase database, DBRegistrationType registrationType = DBRegistrationType.Any) where TContent : class {
         RegisterDatabase(key, typeof(TContent), database, registrationType);
     }
     
     public void RegisterDatabase(ContentKey key, Type? type, IContentDatabase database, DBRegistrationType registrationType = DBRegistrationType.Any)
     {
+        if (IsLocked)
+        {
+            throw new DatabaseLockedException();
+        }
+
         if (type != null)
         {
             AssertContentType(database, type);
         }
 
-        bool flag = false;
         switch (registrationType)
         {
             case DBRegistrationType.Any:
-                if (type != null)
+                if (type != null && !_keysByType.ContainsKey(type))
                 {
-                    AddContent(key, type, database);
-                    flag = true;
+                    goto case DBRegistrationType.Main;
                 }
                 goto case DBRegistrationType.Secondary;
             case DBRegistrationType.Main:
@@ -103,42 +73,26 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
                 {
                     throw new ContentRegistrationException($"Failed to register Main database [{key}] for type null");
                 }
-                if (!TryAddContent(key, type, database))
+                if (_keysByType.ContainsKey(type))
                 {
-                    throw new ContentRegistrationException($"Failed to register Main database [{key}] for type: {type}, key or type already set");
+                    throw new ContentRegistrationException($"Failed to register Main database [{key}] for type: {type}, type already set");
                 }
+                if (!TryAddContent(key, database))
+                {
+                    throw new ContentRegistrationException($"Failed to register Main database [{key}] for type: {type}, key already set");
+                }
+                _keysByType.Add(type, key);
                 return;
             case DBRegistrationType.Secondary:
-                if (!flag)
+                if (!TryAddContent(key, database))
                 {
-                    AddContent(key, database);
+                    throw new ContentRegistrationException($"Failed to register Secondary database [{key}], key already set");
                 }
-                break;
+                return;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(registrationType), registrationType, null);
         }
     }
-    
-    /*//TODO exception type
-    /// <exception cref="ApplicationException">when no database is found</exception>
-    /// <exception cref="UnsupportedContentTypeException">when database under <paramref name="key"/> does not support <typeparamref name="TContent"/></exception>
-    public IContentDatabase GetDatabase<TContent>(ContentKey? key)
-    {
-        var contentType = typeof(TContent);
-        IContentDatabase? db;
-        if (key != null)
-        {
-            db = this.GetContent(key.Value);
-        }
-        else
-        {
-            db = this.GetByContentType(contentType);
-        }
-        if (db == null)
-        {
-            throw new ApplicationException();
-        }
-        AssertContentType(db, contentType);
-        return db;
-    }*/
     
     public IContentDatabase GetDatabase(ContentKey? key, Type type) {
         if (key == null) {
@@ -146,18 +100,15 @@ public class MasterDatabase : ContentDatabase<IContentDatabase>, IMasterDatabase
         }
 
         if (key == null) {
-            //TODO exception
-            throw new ApplicationException($"No registered database for content type { type }");
+            throw new KeyNotFoundException($"No registered database for content type {type}");
         }
         
         var db = GetContent(key.Value);
-        
-        //TODO exception
-        db = db ?? throw new ApplicationException($"Database with key { key } could not be found");
-
-        if (!db.IsTypeSupported(type)) {
-            throw new ArgumentException($"Database with key { key } does not support requested Type { type }");
+        if (db == null) {
+            throw new KeyNotFoundException($"Database with key {key} could not be found");
         }
+
+        AssertContentType(db, type);
 
         return db;
     }
